@@ -1,23 +1,17 @@
 import { CHECKOUT_CONFIG } from '@/lib/checkout-config';
-import {
-  hashEmail,
-  hashPhone,
-  hashName,
-  hashCity,
-  hashCountry,
-  sha256Hex,
-  toOrigin,
-} from '@/lib/meta-capi';
+import { sha256Hex, toOrigin } from '@/lib/meta-capi';
 
 /**
- * Meta CAPI event senders — free funnel.
+ * Meta CAPI event senders — paid international funnel.
  *
- * Three events fire from the server, all under CUSTOM names defined in
+ * Two events fire from the server, both under CUSTOM names defined in
  * CHECKOUT_CONFIG.capi — never standard ones:
- *   - `atc_event`     on landing CTA click (POST /api/meta/add-to-cart)
- *   - `ql_event`      when user picks "Working Professional"
- *     (POST /api/meta/qualified-lead)
- *   - `reg_complete`  on successful /api/register submission
+ *   - `atc_event`  on landing CTA click (POST /api/meta/add-to-cart)
+ *   - `chk_start`  on "Proceed to payment" (POST /api/checkout/start),
+ *                  right before the redirect to the TeachX payment page
+ *
+ * The purchase happens on TeachX, outside this site. Purchase tracking
+ * must be configured on the TeachX side (their pixel/CAPI settings).
  *
  * H&W CORRECTIVE POSTURE (META_HEALTH_WELLNESS_RESTRICTION_SOP.md)
  * ----------------------------------------------------------------
@@ -36,11 +30,8 @@ import {
  *     exactly what the dataset was about.
  *   - event_source_url is reduced to its ORIGIN (toOrigin) so no health-y
  *     path or query string is ever crawled.
- *   - external_id is sha256(lowercased email) on every event — one stable
- *     identity that reconciles 1:1 with the Pabbly `external_id` column.
- *
- * Full hashed user_data stays (EMQ) — hashed PII is not a classification
- * signal and is what keeps match quality high.
+ *   - external_id (where sent) is sha256 of the bw_uid browser id —
+ *     the same value the browser Pixel sends, so the two channels match.
  */
 
 /**
@@ -104,45 +95,34 @@ export async function sendAddToCartEvent(params: {
 }
 
 /**
- * `reg_complete` — fires when /api/register successfully accepts a form
- * submission. Full 11-signal payload. This is the "conversion" event of
- * the free funnel and the one campaigns must optimize for; there is no
- * standard-event equivalent flowing any more.
+ * `chk_start` — fires when the visitor clicks "Proceed to payment" on
+ * /checkout, right before the redirect to the TeachX payment page. Like
+ * `atc_event` there is no PII on this site (the contact form lives on
+ * TeachX), so user_data is the bw_uid external_id + fbc/fbp/IP/UA.
+ *
+ * custom_data carries only `value` + `currency` — numbers, not
+ * descriptive strings, so no classifier risk — so reporting and
+ * value-based optimisation can see which tier was chosen.
  */
-export async function sendCompleteRegistrationEvent(params: {
+export async function sendCheckoutStartEvent(params: {
   pixelId: string;
   accessToken: string;
-  registrationId: string;
-  email: string;
-  phone: string;
-  firstName: string;
-  lastName: string;
-  city: string;
-  country: string;
+  eventId: string;
+  value: number;
+  currency: string;
+  externalId: string | undefined;
   fbc: string | undefined;
   fbp: string | undefined;
   clientIp: string | undefined;
   clientUserAgent: string | undefined;
   eventSourceUrl: string;
 }) {
-  const em = hashEmail(params.email);
-  const ph = hashPhone(params.phone);
-  const fn = hashName(params.firstName);
-  const ln = hashName(params.lastName);
-  const ct = hashCity(params.city);
-  const country = hashCountry(params.country);
-  // external_id — sha256(lowercased email), identical to the value the
-  // Pabbly payload ships under the same key, so a CRM row and a Meta
-  // event can be reconciled without a second identifier.
-  const externalId = em;
+  // Same normalisation (trim + lowercase) the browser Pixel applies to
+  // bw_uid before hashing, so both channels send the identical hash.
+  const uid = params.externalId?.trim().toLowerCase();
+  const externalId = uid ? sha256Hex(uid) : undefined;
 
   const userData = {
-    ...(em && { em: [em] }),
-    ...(ph && { ph: [ph] }),
-    ...(fn && { fn: [fn] }),
-    ...(ln && { ln: [ln] }),
-    ...(ct && { ct: [ct] }),
-    ...(country && { country: [country] }),
     ...(externalId && { external_id: [externalId] }),
     ...(params.fbc && { fbc: params.fbc }),
     ...(params.fbp && { fbp: params.fbp }),
@@ -150,107 +130,16 @@ export async function sendCompleteRegistrationEvent(params: {
     ...(params.clientIp && { client_ip_address: params.clientIp }),
   };
 
-  // No `value` / `currency` — free registration, nothing is charged. No
-  // content_name / content_ids / status / utm_* either: those are the
-  // descriptive strings the preventive SOP strips. `order_id` is an
-  // opaque hash prefix and says nothing about the offer.
-  const customData = {
-    order_id: params.registrationId,
-  };
-
   const payload = {
     data: [
       {
-        event_name: CHECKOUT_CONFIG.capi.completeRegistrationEventName,
+        event_name: CHECKOUT_CONFIG.capi.checkoutStartEventName,
         event_time: Math.floor(Date.now() / 1000),
-        event_id: params.registrationId,
+        event_id: params.eventId,
         action_source: 'website',
         event_source_url: toOrigin(params.eventSourceUrl),
         user_data: userData,
-        custom_data: customData,
-      },
-    ],
-  };
-
-  const res = await fetch(
-    `https://graph.facebook.com/v25.0/${params.pixelId}/events?access_token=${params.accessToken}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    },
-  );
-
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(JSON.stringify(err));
-  }
-  return res.json();
-}
-
-/**
- * `ql_event` — fired for a visitor who identifies as "Working
- * Professional", at SUBMIT time only (never on dropdown change), so the
- * event always carries a complete, validated identity set. Usable as a
- * mid-funnel optimization signal.
- */
-export async function sendQualifiedLeadEvent(params: {
-  pixelId: string;
-  accessToken: string;
-  email: string;
-  phone: string;
-  firstName: string;
-  lastName: string;
-  city: string;
-  country: string;
-  fbc: string | undefined;
-  fbp: string | undefined;
-  clientIp: string | undefined;
-  clientUserAgent: string | undefined;
-  eventSourceUrl: string;
-}) {
-  const em = hashEmail(params.email);
-  const ph = hashPhone(params.phone);
-  const fn = hashName(params.firstName);
-  const ln = hashName(params.lastName);
-  const ct = hashCity(params.city);
-  const country = hashCountry(params.country);
-  // Same sha256(email) identity as CompleteRegistration and Pabbly.
-  const externalId = em;
-
-  const emailNorm = params.email.trim().toLowerCase();
-  const eventId = emailNorm
-    ? sha256Hex(`${emailNorm}|ql`)
-    : params.fbp
-      ? sha256Hex(`${params.fbp}|ql`)
-      : `${sha256Hex(`${Date.now()}_${Math.random()}`)}_ql`;
-
-  const userData = {
-    ...(em && { em: [em] }),
-    ...(ph && { ph: [ph] }),
-    ...(fn && { fn: [fn] }),
-    ...(ln && { ln: [ln] }),
-    ...(ct && { ct: [ct] }),
-    ...(country && { country: [country] }),
-    ...(externalId && { external_id: [externalId] }),
-    ...(params.fbc && { fbc: params.fbc }),
-    ...(params.fbp && { fbp: params.fbp }),
-    ...(params.clientUserAgent && { client_user_agent: params.clientUserAgent }),
-    ...(params.clientIp && { client_ip_address: params.clientIp }),
-  };
-
-  // No custom_data — content_name/lead_type were pure classification fuel
-  // and told Meta nothing it needs. The event NAME already carries the
-  // only meaning we want the optimizer to see.
-  const payload = {
-    data: [
-      {
-        event_name: CHECKOUT_CONFIG.capi.qualifiedLeadEventName,
-        event_time: Math.floor(Date.now() / 1000),
-        event_id: eventId,
-        action_source: 'website',
-        event_source_url: toOrigin(params.eventSourceUrl),
-        user_data: userData,
+        custom_data: { value: params.value, currency: params.currency },
       },
     ],
   };

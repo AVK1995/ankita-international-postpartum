@@ -39,12 +39,16 @@ export default function TermsAndConditionsPage() {
         <li>You must have clearance from your treating physician before participating in any movement portion of the Program.</li>
       </ul>
 
-      <h2>5. Registration &amp; Access</h2>
-      <p>The Program is offered <strong>free of charge</strong> — no payment is required to register or attend. Access details (Zoom links, community group access, session materials) are shared via WhatsApp within minutes of completing the registration form.</p>
-      <p>BodyWorx may change the Program format, timings, or offer terms at any time. Any such changes will not affect participants already registered.</p>
+      <h2>5. Enrolment, Fees &amp; Access</h2>
+      <p>The Program is a <strong>paid</strong> program. The fee for the Program, and for any optional add-ons you choose (such as session recordings or a private 1:1 call), is shown before you pay. Payment is taken on a secure hosted payment page operated by our payment partner; BodyWorx does not see or store your card details. Access details (Zoom links, community group access, session materials) are shared via WhatsApp after your payment is confirmed.</p>
+      <p>BodyWorx may change the Program format, timings, or offer terms at any time. Any such changes will not affect participants already enrolled.</p>
 
+      {/* TODO(client): refund terms. The landing page advertises a
+          "100% Money-Back Guarantee"; the exact conditions (window, how to
+          request, processing time) must be supplied by the client before
+          this section goes live. Do not invent them here. */}
       <h2>6. Refunds</h2>
-      <p>Because the Program is provided at no cost, there is no refund policy — nothing has been charged, so nothing can be refunded. You are free to disengage from the Program at any time.</p>
+      <p>Refund requests are handled in line with the guarantee shown on the Program page. To request a refund, contact us using the details below.</p>
 
       <h2>7. Your Responsibilities</h2>
       <ul>

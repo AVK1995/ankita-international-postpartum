@@ -8,7 +8,7 @@
  */
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
-import { CHECKOUT_CONFIG } from '@/lib/checkout-config';
+import { CHECKOUT_CONFIG, formatPrice } from '@/lib/checkout-config';
 
 // ── Palette (inline so / can't leak into the existing pink site at /) ─
 export const C = {
@@ -25,10 +25,11 @@ export const C = {
   black: '#0A0A0A',
 };
 
-// Free-funnel: PRICE/LIST removed entirely. VALUE_STACK_LABEL is env-driven
-// (NEXT_PUBLIC_VALUE_STACK_LABEL) so a media buyer can rebrand the "worth X"
-// line per region — ₹10,000, $120, £90 — without a code change.
+// All in AED / GST, converted in lib/checkout-config.ts from the INR + IST
+// env values. VALUE_STACK_LABEL = NEXT_PUBLIC_VALUE_STACK_INR in AED;
+// START_PRICE = the base challenge ticket (NEXT_PUBLIC_PRICE_CHALLENGE_INR).
 export const VALUE_STACK_LABEL = CHECKOUT_CONFIG.valueStackLabel;
+export const START_PRICE = formatPrice(CHECKOUT_CONFIG.prices.challenge);
 export const WEBINAR_DATE = CHECKOUT_CONFIG.webinarDate;
 export const WEBINAR_TIMES = CHECKOUT_CONFIG.webinarTimes;
 

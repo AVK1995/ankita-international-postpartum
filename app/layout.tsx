@@ -56,19 +56,19 @@ const METADATA_BASE_URL = `https://${CHECKOUT_CONFIG.productionHost}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(METADATA_BASE_URL),
-  title: 'Free 5-Day Postpartum Recovery Challenge | BodyWorx',
+  title: '5-Day Postpartum Recovery Challenge | BodyWorx',
   description:
-    'A physiotherapist-led postpartum recovery challenge — heal diastasis recti, restore your core and pelvic floor, and rebuild strength in just 5 days. 100% free registration for international mums.',
+    'A physiotherapist-led postpartum recovery challenge — heal diastasis recti, restore your core and pelvic floor, and rebuild strength in just 5 days. Live on Zoom for international mums.',
   openGraph: {
     type: 'website',
-    title: 'Free 5-Day Postpartum Recovery Challenge | BodyWorx',
+    title: '5-Day Postpartum Recovery Challenge | BodyWorx',
     description:
-      'Physiotherapist-led postpartum recovery challenge. Heal DR, restore your core, rebuild strength in 5 days — 100% free for international mums.',
+      'Physiotherapist-led postpartum recovery challenge. Heal DR, restore your core, rebuild strength in 5 days — live on Zoom for international mums.',
     siteName: 'BodyWorx',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free 5-Day Postpartum Recovery Challenge | BodyWorx',
+    title: '5-Day Postpartum Recovery Challenge | BodyWorx',
   },
   robots: { index: true, follow: true },
 };
@@ -111,7 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <UtmCapture />
 
         {/* Fires Meta CAPI `atc_event` + GA4 add_to_cart when any anchor
-            with href="/register" is clicked. Deduped once per browser. */}
+            with href="/checkout" is clicked. Deduped once per browser. */}
         <CheckoutIntentListener />
 
         {children}

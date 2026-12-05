@@ -22,7 +22,7 @@ import {
   Wind,
 } from '@phosphor-icons/react/dist/ssr';
 import Icon3D from '@/components/Icon3D';
-import { C, VALUE_STACK_LABEL, WEBINAR_DATE, WEBINAR_TIMES, PrimaryCTA } from './shared';
+import { C, VALUE_STACK_LABEL, START_PRICE, WEBINAR_DATE, WEBINAR_TIMES, PrimaryCTA } from './shared';
 
 // ── 1. Urgency Strip — DARK marquee (matches `/`) ────────────────────────────
 export function UrgencyStrip() {
@@ -64,7 +64,7 @@ function MarqueeGroup({ ariaHidden = false }: { ariaHidden?: boolean }) {
       <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
         <Lightning weight="fill" className="h-3.5 w-3.5" style={{ color: C.bright }} />
         <span>
-          <strong className="font-semibold">Free for a limited time:</strong>{' '}
+          <strong className="font-semibold">Enrolments open:</strong>{' '}
           5-Day Postpartum Recovery Challenge
         </span>
       </span>
@@ -76,7 +76,7 @@ function MarqueeGroup({ ariaHidden = false }: { ariaHidden?: boolean }) {
       <MarqueeDot />
       <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
         <ShieldCheck weight="fill" className="h-3.5 w-3.5" style={{ color: C.bright }} />
-        <span>100% Free · No card required</span>
+        <span>Only {START_PRICE} · Secure checkout</span>
       </span>
       <MarqueeDot />
       <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -165,10 +165,10 @@ export function Hero() {
           </p>
 
           <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:items-center lg:justify-start">
-            <PrimaryCTA href="/register" label="Register Free · Save Your Spot" />
+            <PrimaryCTA href="/checkout" label={`Join Now · ${START_PRICE}`} />
             <div className="flex items-center justify-center gap-2 text-[13px]" style={{ color: C.inkMuted }}>
               <ShieldCheck weight="fill" className="h-4 w-4" style={{ color: C.brand }} />
-              100% Free · No card required
+              Secure checkout · Instant WhatsApp access
             </div>
           </div>
 
@@ -245,10 +245,10 @@ function HeroOfferCard() {
             Live physio-led + nutrition · Zoom · 3 batch timings
           </p>
 
-          {/* Value → FREE row */}
+          {/* Value → price row */}
           <div className="mt-5 flex items-baseline gap-3">
             <span className="font-heading text-[40px] font-extrabold leading-none" style={{ color: C.brand }}>
-              FREE
+              {START_PRICE}
             </span>
             <span className="text-[15px] line-through" style={{ color: C.inkMuted }}>
               {VALUE_STACK_LABEL}
@@ -262,7 +262,7 @@ function HeroOfferCard() {
           </div>
 
           <Link
-            href="/register"
+            href="/checkout"
             className="group mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-bold text-white shadow-lg transition-transform duration-200"
             style={{ background: `linear-gradient(180deg, ${C.brand}, ${C.deep})` }}
           >
@@ -272,7 +272,7 @@ function HeroOfferCard() {
 
           <div className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] font-medium" style={{ color: C.inkMuted }}>
             <Lock weight="fill" className="h-3 w-3" />
-            100% Free · No card required · Instant WhatsApp access
+            Secure checkout · Instant WhatsApp access
           </div>
         </div>
       </div>

@@ -3,13 +3,13 @@
 /**
  * GA4 event helper — once per browser per event, guarded + try/catched.
  *
- * Free-funnel events:
+ * Funnel events:
  *   - add_to_cart           on any landing CTA click
- *   - complete_registration on /api/register success
+ *   - begin_checkout        on /checkout "Proceed to payment" (with value)
  *   - join_whatsapp         on /thank-you WhatsApp CTA click
  *
  * Rules:
- *   - No monetary parameters (no value/currency). Pure event counts.
+ *   - Only begin_checkout carries value/currency (the chosen plan total).
  *   - Once per browser. localStorage flag stamped BEFORE gtag call so
  *     rapid clicks + tab-kill mid-navigation still dedupe.
  *   - If `window.gtag` is missing (base tag not loaded because the layout
@@ -21,7 +21,7 @@
 
 const STORAGE_KEYS = {
   add_to_cart:           'bw_ga4_atc_fired',
-  complete_registration: 'bw_ga4_cr_fired',
+  begin_checkout:        'bw_ga4_bc_fired',
   join_whatsapp:         'bw_ga4_wa_fired',
 } as const;
 
@@ -33,7 +33,10 @@ declare global {
   }
 }
 
-export function trackGa4EventOnce(event: Ga4EventName): void {
+export function trackGa4EventOnce(
+  event: Ga4EventName,
+  params?: Record<string, string | number>,
+): void {
   try {
     if (typeof window === 'undefined') return;
     // Base tag missing → GA4 disabled on this host (per host-gate). Don't
@@ -59,7 +62,8 @@ export function trackGa4EventOnce(event: Ga4EventName): void {
       // ignore — fire anyway
     }
 
-    window.gtag('event', event);
+    if (params) window.gtag('event', event, params);
+    else window.gtag('event', event);
   } catch {
     // Analytics must never surface an error to the user.
   }

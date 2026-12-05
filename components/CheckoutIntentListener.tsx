@@ -5,7 +5,7 @@ import { fireCheckoutIntent } from '@/lib/checkout-intent';
 
 /**
  * Mounted once in app/layout.tsx. Listens for any anchor click whose
- * destination is `/register` and fires Meta `atc_event` + GA4 add_to_cart
+ * destination is `/checkout` and fires Meta `atc_event` + GA4 add_to_cart
  * exactly once per browser (both dedupes handled inside fireCheckoutIntent).
  *
  * Rendering nothing. Attaching at document level lets every CTA
@@ -23,8 +23,8 @@ export default function CheckoutIntentListener() {
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href) return;
-      // Match /register, /register?query, /register#hash, and absolute
-      // URLs whose pathname is /register — anything else is ignored.
+      // Match /checkout, /checkout?query, /checkout#hash, and absolute
+      // URLs whose pathname is /checkout — anything else is ignored.
       const trimmed = href.split('?')[0].split('#')[0];
       const pathname = trimmed.startsWith('http')
         ? (() => {
@@ -35,7 +35,7 @@ export default function CheckoutIntentListener() {
             }
           })()
         : trimmed;
-      if (pathname !== '/register') return;
+      if (pathname !== '/checkout') return;
 
       fireCheckoutIntent();
     }

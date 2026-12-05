@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
-import { CHECKOUT_CONFIG } from '@/lib/checkout-config';
+import { CHECKOUT_CONFIG, formatPrice } from '@/lib/checkout-config';
 
 /* ──────────────────────────────────────────────────────────────────────
  *  Sticky CTA bar for the postpartum landing page.
@@ -78,18 +78,18 @@ export default function StickyCTA() {
               aria-hidden="true"
               style={{ color: PALETTE.brand }}
             />
-            <span>100% Free · Starts {CHECKOUT_CONFIG.webinarDate}</span>
+            <span>{formatPrice(CHECKOUT_CONFIG.prices.challenge)} · Starts {CHECKOUT_CONFIG.webinarDate}</span>
           </div>
           <Link
-            href="/register"
-            aria-label="Register free for the 5-day postpartum challenge"
+            href="/checkout"
+            aria-label="Join the 5-day postpartum challenge"
             className="group inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-full px-6 py-3.5 font-heading text-[15px] font-bold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 md:w-auto md:min-w-[320px] md:text-[15.5px]"
             style={{
               background: `linear-gradient(180deg, ${PALETTE.brand}, ${PALETTE.deep})`,
               boxShadow: '0 18px 40px -14px rgba(199,58,87,0.55)',
             }}
           >
-            Register Free — Save Your Spot
+            Join Now — Save Your Spot
             <ArrowRight />
           </Link>
         </div>
