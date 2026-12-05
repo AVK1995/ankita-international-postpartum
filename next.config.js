@@ -11,6 +11,11 @@ const nextConfig = {
       { protocol: 'https', hostname: 'cdn.bodyworx.in' },
     ],
   },
+  // /register was renamed to /checkout. Keep old ad links / bookmarks
+  // working; Next.js carries the query string (utm_*, fbclid) across.
+  async redirects() {
+    return [{ source: '/register', destination: '/checkout', permanent: true }];
+  },
   experimental: {
     // Tree-shake heavy barrel imports so only used members ship in the
     // client bundle (smaller JS → faster hydrate/paint). Behaviour-neutral.

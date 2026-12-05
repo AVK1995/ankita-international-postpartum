@@ -4,9 +4,9 @@
  * / — 5-Day Postpartum 'Flat Belly' Challenge landing page.
  *
  * Self-contained: no navbar, inline palette, Framer Motion scroll-triggered
- * reveals, Phosphor icons. All CTAs route to /register (free funnel — no
- * payment provider). Value stack "worth X" label reads from
- * NEXT_PUBLIC_VALUE_STACK_LABEL so it can be swapped per campaign region.
+ * reveals, Phosphor icons. All CTAs route to /checkout (plan selector →
+ * TeachX payment page). Value stack "worth X" label is
+ * NEXT_PUBLIC_VALUE_STACK_INR converted to AED.
  */
 
 import Link from 'next/link';
@@ -53,6 +53,7 @@ import { VIDEO_TESTIMONIALS, VIDEO_TESTIMONIALS_2, IMAGE_TESTIMONIALS } from '@/
 import {
   C,
   VALUE_STACK_LABEL,
+  START_PRICE,
   WEBINAR_DATE,
   WEBINAR_TIMES,
   SectionEyebrow,
@@ -582,11 +583,11 @@ function BatchTimingsCTA() {
           <p className="mt-2 text-[14.5px] text-white/85">Choose the batch that fits your schedule.</p>
           <div className="mt-7">
             <Link
-              href="/register"
+              href="/checkout"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-heading text-[15px] font-bold shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
               style={{ color: C.deep }}
             >
-              Register Free — Save Your Spot
+              Join Now — Save Your Spot
               <ArrowRight weight="bold" className="h-4 w-4" />
             </Link>
             <p className="mt-3 text-[11.5px] text-white/80">100% Money-Back Guarantee</p>
@@ -1182,14 +1183,14 @@ function ValueStack() {
             All For Just
           </p>
           <p className="mt-1 font-heading text-[56px] font-extrabold leading-none sm:text-[72px]" style={{ color: C.brand }}>
-            FREE
+            {START_PRICE}
           </p>
           <p className="mt-2 text-[13px]" style={{ color: C.inkMuted }}>
             (Introductory price increasing soon)
           </p>
 
           <div className="mt-7">
-            <PrimaryCTA href="/register" label="Register Free — Save Your Spot" />
+            <PrimaryCTA href="/checkout" label={`Join Now · ${START_PRICE}`} />
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px]" style={{ color: C.inkMuted }}>
               <ShieldCheck weight="fill" className="h-3.5 w-3.5" style={{ color: C.brand }} />
               100% Money-Back Guarantee
@@ -1613,11 +1614,11 @@ function LetsBeHonest() {
               roadmap, so you know exactly what&apos;s blocking your recovery and what to do next safely.
             </p>
             <Link
-              href="/register"
+              href="/checkout"
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-heading text-[14px] font-bold transition-transform duration-200 hover:-translate-y-0.5"
               style={{ color: C.deep }}
             >
-              Register Free — Take Action
+              Join Now — Take Action
               <ArrowRight weight="bold" className="h-4 w-4" />
             </Link>
           </m.div>
@@ -1627,7 +1628,7 @@ function LetsBeHonest() {
   );
 }
 
-// ── 19. Recap (value stack → FREE) ─────────────────────────────────────────
+// ── 19. Recap (value stack → price) ─────────────────────────────────────────
 const RECAP: { title: string; value: number }[] = [
   { title: '5-Day Recovery Challenge', value: 2700 },
   { title: 'DR (Diastasis Recti) Gap Check & Analysis', value: 900 },
@@ -1695,10 +1696,10 @@ function Recap() {
               Get Everything Today For
             </p>
             <p className="mt-1 font-heading text-[48px] font-extrabold leading-none sm:text-[56px]" style={{ color: C.brand }}>
-              FREE <span className="text-[18px] font-medium" style={{ color: C.inkMuted }}>(save your spot)</span>
+              {START_PRICE} <span className="text-[18px] font-medium" style={{ color: C.inkMuted }}>(save your spot)</span>
             </p>
             <div className="mt-6">
-              <PrimaryCTA href="/register" label="Register Free — Save Your Spot" />
+              <PrimaryCTA href="/checkout" label={`Join Now · ${START_PRICE}`} />
               <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px]" style={{ color: C.inkMuted }}>
                 <ShieldCheck weight="fill" className="h-3.5 w-3.5" style={{ color: C.brand }} />
                 100% Money-Back Guarantee
@@ -1738,18 +1739,18 @@ function FinalStrip() {
             Limited Seats · Starts {WEBINAR_DATE}
           </m.div>
           <m.h2 variants={fadeUp} className="mt-5 font-heading text-[28px] font-extrabold leading-tight text-white sm:text-[42px]">
-            Join the 5-Day Postpartum<br className="hidden sm:block" /> Recovery Challenge — 100% Free.
+            Join the 5-Day Postpartum<br className="hidden sm:block" /> Recovery Challenge — Just {START_PRICE}.
           </m.h2>
           <m.div variants={fadeUp} className="mt-8">
             <Link
-              href="/register"
+              href="/checkout"
               className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-heading text-[16px] font-bold shadow-2xl transition-transform duration-200 hover:-translate-y-0.5"
               style={{ color: C.deep }}
             >
               Get Instant Access
               <ArrowRight weight="bold" className="h-4 w-4" />
             </Link>
-            <p className="mt-3 text-[12px] text-white/70">100% Free · No card required</p>
+            <p className="mt-3 text-[12px] text-white/70">Secure checkout · Instant WhatsApp access</p>
           </m.div>
         </m.div>
       </div>

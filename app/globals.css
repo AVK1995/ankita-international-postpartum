@@ -24,7 +24,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* `clip`, not `hidden`: hidden turns <body> into a scroll container,
+       which silently breaks every `position: sticky` on the site (e.g. the
+       checkout order summary). `hidden` stays as the fallback for browsers
+       without `clip` (Safari < 16). */
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5 {
@@ -197,4 +202,83 @@
   .bw-js .bw-reveal-right,
   .bw-js .bw-reveal-scale,
   .bw-js .bw-reveal-fade { opacity: 1; transform: none; }
+}
+
+
+/* ── Checkout order bumps — attention animations ─────────────────────────────
+ * Applied only while a bump is NOT ticked (class `bw-bump-idle` on the card),
+ * so the motion stops once the buyer adds it. Reduced-motion users get the
+ * static design.
+ */
+@keyframes bw-bump-march { to { stroke-dashoffset: -28; } }
+@keyframes bw-bump-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 76, 105, 0), 0 10px 30px -22px rgba(217, 119, 6, 0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(242, 76, 105, 0.10), 0 18px 40px -18px rgba(242, 76, 105, 0.45); }
+}
+@keyframes bw-bump-shine {
+  0%, 55% { transform: translateX(-120%) skewX(-20deg); }
+  100%    { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes bw-bump-price {
+  0%, 70%, 100% { transform: scale(1); }
+  78%           { transform: scale(1.14) rotate(-2deg); }
+  86%           { transform: scale(0.97); }
+  93%           { transform: scale(1.05); }
+}
+@keyframes bw-bump-price-sheen { to { background-position: -200% 0; } }
+@keyframes bw-bump-nudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  70%           { transform: translateX(5px); }
+  80%           { transform: translateX(0); }
+  90%           { transform: translateX(4px); }
+}
+@keyframes bw-bump-box-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+/* Marching dashed border (SVG rect so dashes follow the rounded corners). */
+.bw-bump-border rect { stroke-dasharray: 9 5; }
+.bw-bump-idle .bw-bump-border rect { animation: bw-bump-march 1.1s linear infinite; }
+.bw-bump-idle { animation: bw-bump-glow 2.6s ease-in-out infinite; }
+.bw-bump-idle:hover { animation-play-state: paused; transform: translateY(-2px); }
+
+/* Badge: light streak sweeps across every few seconds. */
+.bw-bump-badge { position: relative; overflow: hidden; isolation: isolate; }
+.bw-bump-badge::after {
+  content: ''; position: absolute; inset: -2px auto -2px 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent);
+  transform: translateX(-120%) skewX(-20deg); z-index: 1; pointer-events: none;
+}
+.bw-bump-idle .bw-bump-badge::after { animation: bw-bump-shine 3.2s ease-in-out infinite; }
+.bw-bump-badge-dot { position: relative; }
+.bw-bump-idle .bw-bump-badge-dot::before {
+  content: ''; position: absolute; inset: 0; border-radius: 9999px; background: inherit;
+  animation: bw-live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Price: brand→amber sheen + periodic pop. */
+.bw-bump-price {
+  display: inline-block;
+  background: linear-gradient(90deg, #D97706 0%, #F24C69 25%, #D97706 50%, #F24C69 75%, #D97706 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  transform-origin: right center;
+}
+.bw-bump-idle .bw-bump-price {
+  animation: bw-bump-price 3.2s ease-in-out infinite, bw-bump-price-sheen 3s linear infinite;
+}
+
+.bw-bump-idle .bw-bump-nudge { display: inline-block; animation: bw-bump-nudge 1.8s ease-in-out infinite; }
+.bw-bump-idle .bw-bump-check { animation: bw-bump-box-ring 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-bump-idle,
+  .bw-bump-idle .bw-bump-border rect,
+  .bw-bump-idle .bw-bump-badge::after,
+  .bw-bump-idle .bw-bump-badge-dot::before,
+  .bw-bump-idle .bw-bump-price,
+  .bw-bump-idle .bw-bump-nudge,
+  .bw-bump-idle .bw-bump-check { animation: none; }
 }

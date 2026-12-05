@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
       <p>We collect information you provide to us directly, as well as limited information collected automatically when you use the website:</p>
       <ul>
         <li>
-          <strong>Registration details:</strong> your name, email address, phone number, city, and postpartum stage / time since delivery (if shared voluntarily). The Program is free; we never collect card or payment details.
+          <strong>Registration details:</strong> your name, email address, phone number, city, and postpartum stage / time since delivery (if shared voluntarily). Payment is taken on our payment partner&apos;s secure hosted payment page; we never see or store your card details.
         </li>
         <li>
           <strong>Communications:</strong> messages you send us via email, WhatsApp, or the community group.
